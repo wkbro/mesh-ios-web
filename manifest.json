@@ -1,0 +1,9 @@
+{
+  "name": "МЭШ Дневник",
+  "short_name": "МЭШ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Веб-приложение электронного дневника МЭШ для iOS"
+}

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="МЭШ Дневник" />
+  <meta name="theme-color" content="#000000" />
+  <title>МЭШ Дневник — iOS Web</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Экран входа -->
+    <section id="auth-screen" class="screen active">
+      <div class="auth-container">
+        <div class="mesh-logo">
+          <div class="logo-badge">МЭШ</div>
+          <h1>Электронный дневник</h1>
+          <p class="subtitle">Расписание, оценки, ДЗ и ЦДЗ для iOS</p>
+        </div>
+
+        <div class="auth-card">
+          <div class="info-banner">
+            <strong>Демо-режим:</strong> реальная интеграция с Госуслугами (ЕСИА) и закрытым API МЭШ требует официального доступа. Здесь показан рабочий прототип.
+          </div>
+
+          <button id="gosuslugi-btn" class="btn-gosuslugi">
+            <span class="gu-icon">Г</span>
+            <span>Войти через Госуслуги</span>
+          </button>
+
+          <div class="divider"><span>или быстрый вход</span></div>
+
+          <div class="input-group">
+            <label for="student-name">Имя ученика (для профиля)</label>
+            <input type="text" id="student-name" placeholder="Например: Алексей Смирнов" value="Алексей Смирнов" />
+          </div>
+          <div class="input-group">
+            <label for="student-class">Класс</label>
+            <input type="text" id="student-class" placeholder="Например: 9А" value="9А" />
+          </div>
+          <button id="demo-login-btn" class="btn-primary">Войти в дневник</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Модальное окно имитации Госуслуг -->
+    <div id="gu-modal" class="modal hidden">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <div class="gu-brand">госуслуги</div>
+          <button id="close-gu-modal" class="icon-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <h2>Вход в систему</h2>
+          <p class="muted">Разрешить приложению «МЭШ Дневник» доступ к профилю учащегося, расписанию и оценкам?</p>
+          <div class="gu-user-box">
+            <div class="avatar">АС</div>
+            <div>
+              <div class="gu-user-name">Алексей Смирнов</div>
+              <div class="gu-user-meta">СНИЛС: 123-456-789 00 • 9А класс</div>
+            </div>
+          </div>
+          <button id="gu-confirm-btn" class="btn-gosuslugi">Предоставить доступ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Основное приложение -->
+    <section id="main-screen" class="screen">
+      <header class="ios-header">
+        <div>
+          <div id="header-title" class="header-title">Сегодня</div>
+          <div id="header-subtitle" class="header-subtitle">Алексей Смирнов • 9А</div>
+        </div>
+        <button id="logout-btn" class="text-btn">Выйти</button>
+      </header>
+
+      <main id="tab-content" class="tab-content">
+        <!-- Вкладка: Расписание / Сегодня -->
+        <div id="tab-schedule" class="tab-pane active">
+          <div class="day-selector" id="day-selector"></div>
+          <div id="schedule-list" class="card-list"></div>
+        </div>
+
+        <!-- Вкладка: ДЗ и ЦДЗ -->
+        <div id="tab-homework" class="tab-pane">
+          <div class="segmented-control">
+            <button class="seg-btn active" data-hw-filter="all">Все</button>
+            <button class="seg-btn" data-hw-filter="cdz">Только ЦДЗ</button>
+            <button class="seg-btn" data-hw-filter="todo">Не сделано</button>
+          </div>
+          <div id="homework-list" class="card-list"></div>
+        </div>
+
+        <!-- Вкладка: Оценки -->
+        <div id="tab-grades" class="tab-pane">
+          <div class="segmented-control">
+            <button class="seg-btn active" data-grade-view="current">Текущие</button>
+            <button class="seg-btn" data-grade-view="final">Итоговые</button>
+          </div>
+          <div id="grades-list" class="card-list"></div>
+        </div>
+      </main>
+
+      <!-- Нижний Tab Bar в стиле iOS -->
+      <nav class="ios-tabbar">
+        <button class="tab-btn active" data-tab="schedule">
+          <span class="tab-icon">📅</span>
+          <span class="tab-label">Расписание</span>
+        </button>
+        <button class="tab-btn" data-tab="homework">
+          <span class="tab-icon">📝</span>
+          <span class="tab-label">ДЗ и ЦДЗ</span>
+        </button>
+        <button class="tab-btn" data-tab="grades">
+          <span class="tab-icon">📊</span>
+          <span class="tab-label">Оценки</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- Модальное окно выполнения ЦДЗ -->
+    <div id="cdz-modal" class="modal hidden">
+      <div class="modal-sheet full">
+        <div class="modal-header">
+          <div id="cdz-modal-title" class="cdz-title">ЦДЗ</div>
+          <button id="close-cdz-modal" class="icon-btn">✕</button>
+        </div>
+        <div id="cdz-modal-body" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
